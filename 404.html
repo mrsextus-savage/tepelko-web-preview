@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TEPELKO — Přesměrování</title>
+    <script>
+      (function () {
+        var base = '/tepelko-web-preview';
+        var path = window.location.pathname || '/';
+        if (path.indexOf(base) === 0) {
+          var rel = path.slice(base.length) || '/';
+          var q = window.location.search ? window.location.search.slice(1) : '';
+          var target =
+            base +
+            '/?__ghp=' +
+            encodeURIComponent(rel) +
+            (q ? '&__ghq=' + encodeURIComponent(q) : '') +
+            (window.location.hash || '');
+          window.location.replace(target);
+        } else {
+          window.location.replace(base + '/');
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

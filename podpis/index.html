@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEPELKO — Generátor firemních e-mailových podpisů</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&display=swap" />
+  <style>
+    :root {
+      --bg: #f1f3f0;
+      --surface: #ffffff;
+      --navy: #003d6e;
+      --indigo: #392f92;
+      --emerald: #50931b;
+      --emerald-bright: #61ce70;
+      --emerald-dark: #3d7314;
+      --text: #202020;
+      --muted: #54595f;
+      --border: #dde3dc;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(0, 61, 110, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Funnel Display", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      background-image: linear-gradient(180deg, rgba(110, 193, 228, 0.12) 0px, rgba(241, 243, 240, 0) 260px);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    body[data-app-bg="hub"] {
+      --bg: #09101e;
+      --surface: rgba(15, 25, 42, 0.88);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.14);
+      background: radial-gradient(circle at 50% 0%, #1e2e4a 0%, #09101e 100%);
+    }
+    body[data-app-bg="mint"] {
+      --bg: #eaf3e6;
+      background: linear-gradient(180deg, #dff0d8 0%, #f3f7f1 100%);
+    }
+    body[data-app-bg="slate"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      background: #0f172a;
+    }
+    body[data-app-bg="hub"] .topbar,
+    body[data-app-bg="slate"] .topbar {
+      background: #09101e;
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+    body[data-app-bg="hub"] .topbar-meta strong,
+    body[data-app-bg="slate"] .topbar-meta strong,
+    body[data-app-bg="hub"] .card h2,
+    body[data-app-bg="slate"] .card h2 {
+      color: #ffffff;
+    }
+    body[data-app-bg="hub"] .field input,
+    body[data-app-bg="slate"] .field input,
+    body[data-app-bg="hub"] .field select,
+    body[data-app-bg="slate"] .field select {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    body[data-app-bg="hub"] .guide,
+    body[data-app-bg="slate"] .guide {
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-logo-pill {
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .topbar-brand img {
+      height: 32px;
+      width: auto;
+    }
+    .topbar-meta {
+      border-left: 1px solid var(--border);
+      padding-left: 14px;
+    }
+    .topbar-meta strong {
+      display: block;
+      color: var(--navy);
+      font-size: 0.96rem;
+    }
+    .topbar-meta span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .app-bg-picker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .app-bg-picker select, .app-bg-picker input[type="color"] {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .nav-strip {
+      background: linear-gradient(90deg, #003d6e 0%, #1c3576 55%, #392f92 100%);
+      border-bottom: 3px solid var(--emerald);
+      padding: 10px 24px;
+      color: #fff;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: transparent;
+      color: rgba(255,255,255,0.88);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .pill-btn.active {
+      background: linear-gradient(135deg, var(--emerald), var(--emerald-bright));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(80, 147, 27, 0.4);
+    }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--navy);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .field input, .field select {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #50931b;
+    }
+    .checkerboard {
+      background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+        linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      background-color: #ffffff;
+    }
+    .mail-window {
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+    }
+    .mail-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f2f6fc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #1e293b;
+      font-weight: 600;
+    }
+    .mail-window.dark-canvas .mail-header {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .mail-meta-row {
+      padding: 7px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .mail-window.dark-canvas .mail-meta-row {
+      border-color: #1e293b;
+      color: #94a3b8;
+    }
+    .mail-body {
+      padding: 18px 18px 28px 18px;
+      min-height: 310px;
+    }
+    .mail-greeting {
+      font-size: 0.86rem;
+      color: #202124;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+    .mail-window.dark-canvas .mail-greeting {
+      color: #e2e8f0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--navy); }
+    .toast {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+    .guide {
+      margin-top: 16px;
+      padding: 13px 15px;
+      background: #f6f8f5;
+      border-left: 4px solid var(--emerald);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body data-app-bg="portal">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="topbar-logo-pill">
+        <img src="https://www.tepelko.cz/wp-content/uploads/2025/12/logo.png" alt="TEPELKO" />
+      </span>
+      <div class="topbar-meta">
+        <strong>TEPELKO — Studio e-mailových podpisů</strong>
+        <span>Optimalizovaná kompaktní velikost pro Gmail &amp; Outlook • Ostré plnobarevné logo</span>
+      </div>
+    </div>
+
+    <div class="app-bg-picker">
+      <span>🎨 Pozadí generátoru:</span>
+      <select id="appBgSelect">
+        <option value="portal">☀️ Tepelko Portál (Světlé)</option>
+        <option value="hub">🌌 Tepelko AI Hub (Tmavě modré)</option>
+        <option value="mint">🌿 Jemná Eko Mint</option>
+        <option value="slate">🌙 Tmavý Slate</option>
+        <option value="custom">🎨 Vlastní barva stránky…</option>
+      </select>
+      <input id="appCustomColor" type="color" value="#eef3ec" title="Vlastní barva pozadí generátoru" style="width:34px;height:31px;padding:2px;" />
+    </div>
+  </header>
+
+  <nav class="nav-strip">
+    <div class="nav-inner">
+      <div class="tab-group">
+        <button type="button" class="pill-btn active" data-style="portal">✨ Portál Karta</button>
+        <button type="button" class="pill-btn" data-style="banner">🏛️ Navy Hlavička</button>
+        <button type="button" class="pill-btn" data-style="compact">⚡ Řádkový</button>
+      </div>
+      <div class="tab-group">
+        <button type="button" class="pill-btn" data-size="sm">Malá S (400 px)</button>
+        <button type="button" class="pill-btn active" data-size="md">Ideální M (455 px)</button>
+        <button type="button" class="pill-btn" data-size="lg">Větší L (540 px)</button>
+      </div>
+      <div class="tab-group">
+        <button type="button" class="pill-btn active" data-market="CZ">🇨🇿 CZ</button>
+        <button type="button" class="pill-btn" data-market="SK">🇸🇰 SK</button>
+        <button type="button" class="pill-btn" data-market="BOTH">🇨🇿+🇸🇰</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="card">
+      <h2>🎨 Pozadí karty podpisu</h2>
+      <div class="field" style="margin-bottom:14px;">
+        <span>Na tmavém pozadí dostane logo automaticky čistý bílý odznak:</span>
+        <div class="swatch-row">
+          <button type="button" class="swatch active" data-sigbg="white" style="background:#ffffff;" title="Čistě bílá"></button>
+          <button type="button" class="swatch" data-sigbg="mint" style="background:#f2f8ee;" title="Jemná Tepelko Mint"></button>
+          <button type="button" class="swatch" data-sigbg="ice" style="background:#eef5fb;" title="Ledově modrá"></button>
+          <button type="button" class="swatch" data-sigbg="navy" style="background:linear-gradient(135deg,#0d223d,#091526);" title="Tmavá Tepelko Navy"></button>
+          <button type="button" class="swatch checkerboard" data-sigbg="transparent" title="Průhledné (bez pozadí)"></button>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.8rem;">
+            <input id="sigCustomColor" type="color" value="#ffffff" style="width:30px;height:26px;padding:1px;border-radius:6px;cursor:pointer;" />
+            <span>Vlastní</span>
+          </label>
+        </div>
+      </div>
+
+      <h2>👤 Údaje v podpisu</h2>
+      <label class="field">Jméno a příjmení
+        <input id="inpName" type="text" value="Patrik Krejsa" />
+      </label>
+      <label class="field">Pozice / role
+        <input id="inpRole" type="text" value="Koordinátor realizací & dotací" />
+      </label>
+      <label class="field">Telefon
+        <input id="inpPhone" type="text" value="+420 734 778 815" />
+      </label>
+      <label class="field">E-mail
+        <input id="inpEmail" type="text" value="patrik.krejsa@gmail.com" />
+      </label>
+      <label class="field">Adresa / Sídlo (automatický odkaz na Google Mapy)
+        <input id="inpAddress" type="text" value="Kubelíkova 1224/42, 130 00 Praha 3" placeholder="Zadejte libovolnou adresu..." />
+        <a id="mapsLiveLink" href="https://maps.google.com/?q=Kubel%C3%ADkova%201224%2F42%2C%20130%2000%20Praha%203" target="_blank" style="font-size:0.74rem;color:#50931b;text-decoration:none;font-weight:700;margin-top:2px;">📍 Otevřít vygenerovaný odkaz v Google Mapách ↗</a>
+      </label>
+      <label class="field">Interaktivní tlačítko (CTA)
+        <input id="inpCtaText" type="text" value="Spočítat dotaci & úsporu →" />
+      </label>
+      <label class="field">Cílová URL tlačítka / kalkulačky
+        <input id="inpCtaUrl" type="text" value="https://www.tepelko.cz" />
+      </label>
+      <label class="field">Marketingový řádek ve footeru (řada TE)
+        <input id="inpPromo" type="text" value="NOVÁ TICHÁ ŘADA TE • vylepšené opláštění kompresoru, vyšší účinnost a chod od 50 dB (2× A+++)" />
+      </label>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;">✉️ Měřítko 1:1 v okně Gmail „Nová zpráva“</h2>
+        <select id="canvasBgSelect" style="padding:5px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:0.8rem;">
+          <option value="white">📄 Okno Gmail „Nová zpráva“ (#FFFFFF)</option>
+          <option value="light">☀️ Jemně šedé plátno (#F8FAF8)</option>
+          <option value="hub">🌌 Tmavý Tepelko Hub</option>
+          <option value="dark">🌙 Tmavý klient (#0F172A)</option>
+        </select>
+      </div>
+
+      <div id="mailWindow" class="mail-window">
+        <div class="mail-header">
+          <span>Nová zpráva</span>
+          <span id="dimsBadge" style="font-size:0.74rem;opacity:0.75;">455 px</span>
+        </div>
+        <div class="mail-meta-row">Příjemci: klient@example.cz &nbsp;|&nbsp; Předmět: Nabídka tepelného čerpadla TEPELKO</div>
+        <div class="mail-body">
+          <div class="mail-greeting">
+            Dobrý den,<br/>
+            v příloze zasílám připravenou kalkulaci úspor a návrh řešení tepelného čerpadla <strong>TEPELKO</strong>.<br/><br/>
+            S přáním pěkného dne,
+          </div>
+          <div id="previewMount"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="copyRichBtn" class="btn btn-emerald">📋 Zkopírovat podpis (vložit Ctrl+V do Gmailu / Outlooku)</button>
+        <button type="button" id="copyHtmlBtn" class="btn btn-navy">&lt;/&gt; Zkopírovat HTML kód</button>
+        <button type="button" id="downloadBtn" class="btn btn-outline">💾 Stáhnout .html soubor</button>
+      </div>
+      <div id="toast" class="toast"></div>
+
+      <div class="guide">
+        <strong>Proč tato velikost vypadá v Gmailu nejlépe:</strong><br/>
+        • Šířka <strong>455 px</strong> (nebo 400 px u <em>Malá S</em>) zabírá v okně <em>Nová zpráva</em> jen decentní spodní část a nedeformuje se na mobilu.<br/>
+        • Logo je plnobarevné a na tmavých podkladech sedí v čistém bílém odznaku (původní <code>logo_footer.png</code> na webu je tmavě šedý vodoznak, proto bylo na modré nevýrazné).
+      </div>
+    </section>
+  </main>
+
+  <div id="clipboardSandbox" style="position:fixed;left:-9999px;top:0;background:#ffffff;color:#202020;"></div>
+
+  <script>
+    const LOGO_PNG = "https://www.tepelko.cz/wp-content/uploads/2025/12/logo.png";
+    const DEFAULT_PROMO_CZ = "NOVÁ TICHÁ ŘADA TE • vylepšené opláštění kompresoru, vyšší účinnost a chod od 50 dB (2× A+++)";
+    const DEFAULT_PROMO_SK = "NOVÁ TICHÁ RADA TE • vylepšené opláštenie kompresora, vyššia účinnosť a chod od 50 dB (2× A+++)";
+
+    const SIZE_PRESETS = {
+      sm: { maxW: 400, sideW: 128, logoW: 96, logoH: 29, namePx: 14, rolePx: 11, textPx: 11, footPx: 10, padBody: "10px 12px", padHead: "8px 12px", padFoot: "6px 12px", btnPad: "4px 10px", btnPx: 10.5 },
+      md: { maxW: 455, sideW: 142, logoW: 112, logoH: 34, namePx: 15, rolePx: 11.5, textPx: 11.5, footPx: 10.5, padBody: "12px 14px", padHead: "9px 14px", padFoot: "7px 14px", btnPad: "5px 12px", btnPx: 11 },
+      lg: { maxW: 540, sideW: 162, logoW: 132, logoH: 40, namePx: 17, rolePx: 12, textPx: 12, footPx: 11, padBody: "15px 18px", padHead: "11px 18px", padFoot: "8px 16px", btnPad: "6px 14px", btnPx: 11.5 }
+    };
+
+    const state = {
+      style: "portal",
+      size: "md",
+      market: "CZ",
+      sigBg: "white",
+      customSigColor: "#ffffff",
+      canvasBg: "white",
+    };
+
+    function isHexDark(hex) {
+      const c = String(hex || "#ffffff").replace("#", "");
+      if (c.length !== 6) return false;
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) < 135;
+    }
+
+    function resolvePalette() {
+      if (state.sigBg === "navy") {
+        return {
+          dark: true, mainBg: "#0d2038", sideBg: "#091729", footerBg: "#071220",
+          border: "#1e3a5f", divider: "#1e3a5f", heading: "#ffffff", role: "#76d249",
+          text: "#e2e8f0", muted: "#94a3b8", linkPrimary: "#7dd3fc",
+          pillBg: "#132c4c", pillBorder: "#284b77", pillText: "#ffffff",
+          promoColor: "#ffffff", subsidyColor: "#76d249"
+        };
+      }
+      if (state.sigBg === "mint") {
+        return {
+          dark: false, mainBg: "#f5faf2", sideBg: "#ebf4e6", footerBg: "#e3f0dc",
+          border: "#cde0c5", divider: "#d5e6ce", heading: "#003d6e", role: "#50931b",
+          text: "#202020", muted: "#4b5563", linkPrimary: "#003d6e",
+          pillBg: "#ffffff", pillBorder: "#cde0c5", pillText: "#003d6e",
+          promoColor: "#003d6e", subsidyColor: "#3d7314"
+        };
+      }
+      if (state.sigBg === "ice") {
+        return {
+          dark: false, mainBg: "#f2f7fc", sideBg: "#e6f0fa", footerBg: "#e1eef8",
+          border: "#cbdceb", divider: "#d4e3f0", heading: "#003d6e", role: "#50931b",
+          text: "#202020", muted: "#4b5563", linkPrimary: "#003d6e",
+          pillBg: "#ffffff", pillBorder: "#cbdceb", pillText: "#003d6e",
+          promoColor: "#003d6e", subsidyColor: "#3d7314"
+        };
+      }
+      if (state.sigBg === "transparent") {
+        const dc = state.canvasBg === "hub" || state.canvasBg === "dark";
+        return {
+          dark: dc, transparent: true, mainBg: "transparent", sideBg: "transparent",
+          footerBg: dc ? "rgba(255,255,255,0.06)" : "rgba(80,147,27,0.08)",
+          border: dc ? "rgba(255,255,255,0.18)" : "#dde3dc",
+          divider: dc ? "rgba(255,255,255,0.15)" : "#e6ece5",
+          heading: dc ? "#ffffff" : "#003d6e", role: dc ? "#76d249" : "#50931b",
+          text: dc ? "#e2e8f0" : "#202020", muted: dc ? "#94a3b8" : "#54595f",
+          linkPrimary: dc ? "#7dd3fc" : "#003d6e",
+          pillBg: dc ? "rgba(255,255,255,0.08)" : "#f8fafc",
+          pillBorder: dc ? "rgba(255,255,255,0.22)" : "#dde3dc",
+          pillText: dc ? "#ffffff" : "#003d6e",
+          promoColor: dc ? "#ffffff" : "#003d6e", subsidyColor: dc ? "#76d249" : "#50931b"
+        };
+      }
+      if (state.sigBg === "custom") {
+        const dark = isHexDark(state.customSigColor);
+        return {
+          dark, mainBg: state.customSigColor, sideBg: state.customSigColor, footerBg: state.customSigColor,
+          border: dark ? "rgba(255,255,255,0.2)" : "#dde3dc",
+          divider: dark ? "rgba(255,255,255,0.16)" : "#e6ece5",
+          heading: dark ? "#ffffff" : "#003d6e", role: dark ? "#76d249" : "#50931b",
+          text: dark ? "#f1f5f9" : "#202020", muted: dark ? "#cbd5e1" : "#54595f",
+          linkPrimary: dark ? "#7dd3fc" : "#003d6e",
+          pillBg: dark ? "rgba(255,255,255,0.1)" : "#ffffff",
+          pillBorder: dark ? "rgba(255,255,255,0.25)" : "#dde3dc",
+          pillText: dark ? "#ffffff" : "#003d6e",
+          promoColor: dark ? "#ffffff" : "#003d6e", subsidyColor: dark ? "#76d249" : "#50931b"
+        };
+      }
+      return {
+        dark: false, mainBg: "#ffffff", sideBg: "#fafcfa", footerBg: "#f1f5f0",
+        border: "#dde3dc", divider: "#e6ece5", heading: "#003d6e", role: "#50931b",
+        text: "#202020", muted: "#54595f", linkPrimary: "#003d6e",
+        pillBg: "#f8fafc", pillBorder: "#dde3dc", pillText: "#003d6e",
+        promoColor: "#003d6e", subsidyColor: "#50931b"
+      };
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function logoMarkup(onDark, w, h) {
+      const img = `<img src="${LOGO_PNG}" alt="TEPELKO" width="${w}" height="${h}" style="display:block;border:0;width:${w}px;height:${h}px;" />`;
+      if (onDark) {
+        return `<span style="display:inline-block;background-color:#ffffff;padding:4px 9px;border-radius:8px;">${img}</span>`;
+      }
+      return img;
+    }
+
+    function subsidyText(m, customPromo, pal, sz) {
+      const promo = esc(customPromo || (m === "SK" ? DEFAULT_PROMO_SK : DEFAULT_PROMO_CZ));
+      let sub = "🇨🇿 Dotace NZÚ 2026 až 150 000 Kč / 0% úvěr na klíč";
+      if (m === "SK") sub = "🇸🇰 Dotácia SIEA Zelená domácnostiam na kľúč";
+      if (m === "BOTH") sub = "🇨🇿 Dotace NZÚ 2026 &amp; 🇸🇰 SIEA Zelená domácnostiam na klíč";
+      return `<div style="color:${pal.promoColor};font-weight:800;font-size:${sz.footPx}px;">✦ ${promo}</div><div style="color:${pal.subsidyColor};font-weight:700;font-size:${Math.max(9.5, sz.footPx - 0.5)}px;margin-top:1px;">${sub}</div>`;
+    }
+
+    function buildHtml() {
+      const name = document.getElementById("inpName").value.trim() || "Patrik Krejsa";
+      const role = document.getElementById("inpRole").value.trim() || "Koordinátor realizací & dotací";
+      const phone = document.getElementById("inpPhone").value.trim() || "+420 734 778 815";
+      const phoneClean = phone.replace(/\s+/g, "");
+      const waDigits = phoneClean.replace(/^\+/, "");
+      const email = document.getElementById("inpEmail").value.trim() || "patrik.krejsa@gmail.com";
+      const address = document.getElementById("inpAddress").value.trim() || "Kubelíkova 1224/42, 130 00 Praha 3";
+      const ctaText = document.getElementById("inpCtaText").value.trim() || "Spočítat dotaci & úsporu →";
+      const ctaUrl = document.getElementById("inpCtaUrl").value.trim() || "https://www.tepelko.cz";
+      const customPromo = document.getElementById("inpPromo").value.trim();
+      const font = "'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif";
+      const mailto = `mailto:${esc(email)}?subject=${encodeURIComponent("Poptávka tepelného čerpadla Tepelko TE")}`;
+      const maps = `https://maps.google.com/?q=${encodeURIComponent(address)}`;
+      const liveMapEl = document.getElementById("mapsLiveLink");
+      if (liveMapEl) liveMapEl.href = maps;
+
+      const sz = SIZE_PRESETS[state.size] || SIZE_PRESETS.md;
+      const pal = resolvePalette();
+      const bgMain = pal.transparent ? "" : `bgcolor="${pal.mainBg}"`;
+      const bgSide = pal.transparent ? "" : `bgcolor="${pal.sideBg}"`;
+      const bgFoot = pal.transparent ? "" : `bgcolor="${pal.footerBg}"`;
+      const cardLogo = logoMarkup(pal.dark, sz.logoW, sz.logoH);
+      const bannerLogo = logoMarkup(true, Math.round(sz.logoW * 0.92), Math.round(sz.logoH * 0.92));
+      const footMarkup = subsidyText(state.market, customPromo, pal, sz);
+
+      if (state.style === "banner") {
+        return `<table cellpadding="0" cellspacing="0" border="0" width="${sz.maxW}" ${bgMain} style="font-family:${font};color:${pal.text};background-color:${pal.mainBg};border:1px solid ${pal.border};border-radius:11px;overflow:hidden;max-width:${sz.maxW}px;width:100%;border-collapse:separate;">
+  <tr>
+    <td bgcolor="#003d6e" style="background-color:#003d6e;background-image:linear-gradient(90deg,#003d6e 0%,#1c3576 55%,#392f92 100%);border-bottom:2px solid #50931b;padding:${sz.padHead};">
+      <table cellpadding="0" cellspacing="0" border="0" width="100%">
+        <tr>
+          <td valign="middle"><a href="${esc(ctaUrl)}" target="_blank" style="text-decoration:none;display:inline-block;">${bannerLogo}</a></td>
+          <td valign="middle" align="right" style="text-align:right;color:#ffffff;font-size:${sz.footPx}px;font-weight:700;line-height:1.25;">České energetické stavitelství s.r.o.<br/><a href="${maps}" target="_blank" style="color:#cbd5e1;font-weight:500;font-size:${sz.footPx - 0.5}px;text-decoration:none;">📍 ${esc(address)}</a> • <span style="color:#cbd5e1;font-weight:500;font-size:${sz.footPx - 0.5}px;">IČO: 016 84 701</span></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td ${bgMain} style="padding:${sz.padBody};background-color:${pal.mainBg};">
+      <div style="font-size:${sz.namePx}px;font-weight:800;color:${pal.heading};line-height:1.2;">${esc(name)} <span style="color:#94a3b8;font-weight:400;">|</span> <span style="font-size:${sz.rolePx}px;font-weight:700;color:${pal.role};">${esc(role)}</span></div>
+      <div style="margin:6px 0 9px 0;font-size:${sz.textPx}px;line-height:1.55;">
+        <a href="tel:${esc(phoneClean)}" style="color:${pal.linkPrimary};text-decoration:none;font-weight:700;">${esc(phone)}</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${mailto}" style="color:${pal.text};text-decoration:none;font-weight:600;">${esc(email)}</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${esc(ctaUrl)}" target="_blank" style="color:${pal.linkPrimary};text-decoration:none;font-weight:700;">www.tepelko.cz</a>
+      </div>
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td bgcolor="#50931b" style="border-radius:999px;background-color:#50931b;background-image:linear-gradient(135deg,#50931b 0%,#3d7314 100%);"><a href="${esc(ctaUrl)}" target="_blank" style="display:inline-block;padding:${sz.btnPad};font-size:${sz.btnPx}px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(ctaText)}</a></td>
+          <td width="6"></td>
+          <td style="border-radius:999px;border:1px solid ${pal.pillBorder};background-color:${pal.pillBg};"><a href="https://wa.me/${esc(waDigits)}" target="_blank" style="display:inline-block;padding:${sz.btnPad};font-size:${sz.btnPx}px;font-weight:600;color:${pal.pillText};text-decoration:none;border-radius:999px;">WhatsApp</a></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td ${bgFoot} style="background-color:${pal.footerBg};border-top:2px solid #50931b;padding:${sz.padFoot};line-height:1.35;">${footMarkup}</td>
+  </tr>
+</table>`;
+      }
+
+      if (state.style === "compact") {
+        return `<table cellpadding="0" cellspacing="0" border="0" width="${sz.maxW}" ${bgMain} style="font-family:${font};color:${pal.text};background-color:${pal.mainBg};border-left:3px solid #50931b;border-top:1px solid ${pal.border};border-right:1px solid ${pal.border};border-bottom:1px solid ${pal.border};border-radius:9px;padding:9px 13px;max-width:${sz.maxW}px;width:100%;">
+  <tr>
+    <td valign="middle" style="padding-right:12px;border-right:1px solid ${pal.divider};width:${sz.sideW - 12}px;">
+      <a href="${esc(ctaUrl)}" target="_blank" style="text-decoration:none;display:inline-block;">${cardLogo}</a>
+      <div style="margin-top:4px;font-size:9.5px;font-weight:700;color:${pal.muted};line-height:1.25;">České energetické stavitelství s.r.o.</div>
+    </td>
+    <td valign="middle" style="padding-left:12px;">
+      <div style="font-size:${sz.namePx}px;font-weight:800;color:${pal.heading};line-height:1.2;">${esc(name)} <span style="font-size:${sz.rolePx}px;font-weight:700;color:${pal.role};">• ${esc(role)}</span></div>
+      <div style="font-size:${sz.textPx}px;line-height:1.55;margin-top:3px;">
+        <a href="tel:${esc(phoneClean)}" style="color:${pal.linkPrimary};text-decoration:none;font-weight:700;">${esc(phone)}</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${mailto}" style="color:${pal.text};text-decoration:none;font-weight:600;">${esc(email)}</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${esc(ctaUrl)}" target="_blank" style="color:${pal.role};text-decoration:none;font-weight:700;">www.tepelko.cz</a>
+      </div>
+      <div style="margin-top:3px;font-size:10px;font-weight:700;color:${pal.promoColor};">✦ Nová tichá řada TE — vylepšené opláštění kompresoru (od 50 dB • 2× A+++)</div>
+    </td>
+  </tr>
+</table>`;
+      }
+
+      return `<table cellpadding="0" cellspacing="0" border="0" width="${sz.maxW}" ${bgMain} style="font-family:${font};color:${pal.text};background-color:${pal.mainBg};border:1px solid ${pal.border};border-radius:11px;overflow:hidden;max-width:${sz.maxW}px;width:100%;border-collapse:separate;">
+  <tr>
+    <td colspan="2" bgcolor="#003d6e" style="height:4px;font-size:0;line-height:0;background-color:#003d6e;background-image:linear-gradient(90deg,#003d6e 0%,#392f92 62%,#50931b 100%);">&nbsp;</td>
+  </tr>
+  <tr>
+    <td valign="middle" ${bgSide} style="padding:${sz.padBody};width:${sz.sideW}px;border-right:1px solid ${pal.divider};background-color:${pal.sideBg};">
+      <a href="${esc(ctaUrl)}" target="_blank" style="text-decoration:none;display:inline-block;">${cardLogo}</a>
+      <div style="width:28px;height:2px;background-color:#50931b;border-radius:2px;margin:8px 0 6px 0;font-size:0;line-height:0;">&nbsp;</div>
+      <div style="font-size:10.5px;font-weight:700;color:${pal.heading};line-height:1.3;">
+        České energetické<br/>stavitelství s.r.o.
+      </div>
+      <div style="margin-top:2px;font-size:9.5px;color:${pal.muted};line-height:1.35;">
+        <a href="${maps}" target="_blank" style="color:${pal.muted};text-decoration:none;">${esc(address)}</a><br/>IČO: 016 84 701
+      </div>
+    </td>
+    <td valign="middle" ${bgMain} style="padding:${sz.padBody};background-color:${pal.mainBg};">
+      <div style="font-size:${sz.namePx}px;font-weight:800;color:${pal.heading};letter-spacing:-0.01em;line-height:1.15;">${esc(name)}</div>
+      <div style="font-size:${sz.rolePx}px;font-weight:700;color:${pal.role};margin-top:1px;margin-bottom:7px;">${esc(role)}</div>
+      <div style="font-size:${sz.textPx}px;line-height:1.55;color:${pal.text};margin-bottom:8px;">
+        <a href="tel:${esc(phoneClean)}" style="color:${pal.linkPrimary};text-decoration:none;font-weight:700;">${esc(phone)}</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${mailto}" style="color:${pal.text};text-decoration:none;font-weight:600;">${esc(email)}</a><br/>
+        <a href="${esc(ctaUrl)}" target="_blank" style="color:${pal.linkPrimary};text-decoration:none;font-weight:700;">www.tepelko.cz</a>
+        <span style="color:#94a3b8;padding:0 5px;">•</span>
+        <a href="${maps}" target="_blank" style="color:${pal.muted};text-decoration:none;">📍 Mapy</a>
+      </div>
+      <table cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td bgcolor="#50931b" style="border-radius:999px;background-color:#50931b;background-image:linear-gradient(135deg,#50931b 0%,#3d7314 100%);"><a href="${esc(ctaUrl)}" target="_blank" style="display:inline-block;padding:${sz.btnPad};font-size:${sz.btnPx}px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">${esc(ctaText)}</a></td>
+          <td width="6"></td>
+          <td style="border-radius:999px;border:1px solid ${pal.pillBorder};background-color:${pal.pillBg};"><a href="https://wa.me/${esc(waDigits)}" target="_blank" style="display:inline-block;padding:${sz.btnPad};font-size:${sz.btnPx}px;font-weight:600;color:${pal.pillText};text-decoration:none;border-radius:999px;">WhatsApp</a></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" ${bgFoot} style="background-color:${pal.footerBg};border-top:2px solid #50931b;padding:${sz.padFoot};line-height:1.35;">
+      ${footMarkup}
+    </td>
+  </tr>
+</table>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => { t.style.display = "none"; }, 4500);
+    }
+
+    function render() {
+      const mount = document.getElementById("previewMount");
+      mount.innerHTML = buildHtml();
+      const sz = SIZE_PRESETS[state.size] || SIZE_PRESETS.md;
+      requestAnimationFrame(() => {
+        const tbl = mount.querySelector("table");
+        const h = tbl ? Math.round(tbl.getBoundingClientRect().height) : 0;
+        document.getElementById("dimsBadge").textContent = `${sz.maxW} × ${h} px`;
+      });
+
+      document.querySelectorAll("[data-style]").forEach((b) => b.classList.toggle("active", b.dataset.style === state.style));
+      document.querySelectorAll("[data-size]").forEach((b) => b.classList.toggle("active", b.dataset.size === state.size));
+      document.querySelectorAll("[data-market]").forEach((b) => b.classList.toggle("active", b.dataset.market === state.market));
+      document.querySelectorAll("[data-sigbg]").forEach((b) => b.classList.toggle("active", b.dataset.sigbg === state.sigBg));
+
+      const mw = document.getElementById("mailWindow");
+      const isDarkCanvas = state.canvasBg === "hub" || state.canvasBg === "dark";
+      mw.classList.toggle("dark-canvas", isDarkCanvas);
+      if (state.canvasBg === "white") mw.style.background = "#ffffff";
+      else if (state.canvasBg === "hub") mw.style.background = "radial-gradient(circle at 50% 0%, #1e2e4a 0%, #09101e 100%)";
+      else if (state.canvasBg === "dark") mw.style.background = "#0f172a";
+      else mw.style.background = "#f8faf8";
+    }
+
+    document.querySelectorAll("[data-style]").forEach((b) => b.addEventListener("click", () => { state.style = b.dataset.style; render(); }));
+    document.querySelectorAll("[data-size]").forEach((b) => b.addEventListener("click", () => { state.size = b.dataset.size; render(); }));
+    document.querySelectorAll("[data-market]").forEach((b) => b.addEventListener("click", () => {
+      const promoInp = document.getElementById("inpPromo");
+      if (promoInp.value === DEFAULT_PROMO_CZ || promoInp.value === DEFAULT_PROMO_SK) {
+        promoInp.value = b.dataset.market === "SK" ? DEFAULT_PROMO_SK : DEFAULT_PROMO_CZ;
+      }
+      state.market = b.dataset.market;
+      render();
+    }));
+    document.querySelectorAll("[data-sigbg]").forEach((b) => b.addEventListener("click", () => { state.sigBg = b.dataset.sigbg; render(); }));
+    document.getElementById("sigCustomColor").addEventListener("input", (e) => {
+      state.sigBg = "custom";
+      state.customSigColor = e.target.value;
+      render();
+    });
+    document.getElementById("canvasBgSelect").addEventListener("change", (e) => {
+      state.canvasBg = e.target.value;
+      render();
+    });
+
+    document.getElementById("appBgSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      document.body.dataset.appBg = val;
+      if (val !== "custom") document.body.style.background = "";
+    });
+    document.getElementById("appCustomColor").addEventListener("input", (e) => {
+      const hex = e.target.value;
+      document.getElementById("appBgSelect").value = "custom";
+      const dark = isHexDark(hex);
+      document.body.dataset.appBg = dark ? "slate" : "portal";
+      document.body.style.background = hex;
+    });
+
+    ["inpName","inpRole","inpPhone","inpEmail","inpAddress","inpCtaText","inpCtaUrl","inpPromo"].forEach((id) => document.getElementById(id).addEventListener("input", render));
+
+    document.getElementById("copyRichBtn").addEventListener("click", async () => {
+      const html = buildHtml();
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([document.getElementById("previewMount").innerText], { type: "text/plain" })
+          })]);
+          showToast("✓ Zkopírováno! Vložte (Ctrl+V) do nastavení podpisu v Gmailu nebo Outlooku.");
+          return;
+        }
+      } catch (_) {}
+      const sb = document.getElementById("clipboardSandbox");
+      sb.innerHTML = html;
+      const r = document.createRange();
+      r.selectNodeContents(sb);
+      const s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+      document.execCommand("copy");
+      s.removeAllRanges();
+      sb.innerHTML = "";
+      showToast("✓ Podpis zkopírován! Vložte přes Ctrl+V do nastavení podpisu v Gmailu nebo Outlooku.");
+    });
+
+    document.getElementById("copyHtmlBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(buildHtml());
+      showToast("✓ Čistý HTML kód podpisu byl zkopírován do schránky.");
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([`<!DOCTYPE html><html lang="cs"><meta charset="UTF-8"><body>${buildHtml()}</body></html>`], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "podpis-tepelko.html";
+      a.click();
+    });
+
+    render();
+  </script>
+</body>
+</html>

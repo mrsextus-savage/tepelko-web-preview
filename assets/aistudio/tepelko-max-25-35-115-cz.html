@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TEPELKO — Technický prospekt TEPELKO MAX 25 / 35 R290 & TEPELKO 115 R290</title>
+    <style>
+      :root {
+        --header-green: #1e3a34;
+        --table-head: #003d6e;
+        --accent-orange: #4a9b32;
+        --bg-page: #f4f8fc;
+        --row-alt: #e8f1f8;
+        --border: #c6d8e8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0b0e14;
+        color: #14263b;
+      }
+      .toolbar {
+        max-width: 1240px;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #18293d;
+        color: #fff;
+        padding: 12px 18px;
+        border-radius: 10px;
+      }
+      .toolbar button {
+        background: #15803d;
+        color: #fff;
+        border: 0;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .sheet {
+        max-width: 1240px;
+        margin: 0 auto 28px;
+        background: var(--bg-page);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      }
+      .sheet-header {
+        background: var(--header-green);
+        color: #fff;
+        padding: 20px 28px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .sheet-header .brand {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        opacity: 0.92;
+      }
+      .sheet-header h1 {
+        margin: 4px 0 0;
+        font-size: 26px;
+        font-weight: 800;
+      }
+      .sheet-header .sub {
+        font-size: 13px;
+        opacity: 0.88;
+      }
+      .sheet-body {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 22px;
+        padding: 24px 28px;
+        align-items: stretch;
+      }
+      .unit-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 22px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border: 1px solid #e2e8f0;
+      }
+      .badge-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .badge-box {
+        background: #efede8;
+        border-radius: 10px;
+        padding: 12px 14px;
+      }
+      .badge-box .lbl {
+        font-size: 11px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .badge-box .code {
+        font-size: 21px;
+        font-weight: 800;
+        color: var(--accent-orange);
+        margin-top: 2px;
+      }
+      .table-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+      }
+      thead tr {
+        background: var(--table-head);
+        color: #fff;
+      }
+      th,
+      td {
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        text-align: left;
+      }
+      th.center,
+      td.center {
+        text-align: center;
+      }
+      tbody tr:nth-child(even) {
+        background: var(--row-alt);
+      }
+      .group-cell {
+        font-weight: 700;
+        color: #0b0e14;
+      }
+      .val-cell {
+        text-align: center;
+        font-weight: 700;
+        color: #0b0e14;
+      }
+      .sheet-footer {
+        background: var(--header-green);
+        color: #fff;
+        padding: 10px 28px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+      }
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+        .toolbar {
+          display: none;
+        }
+        .sheet {
+          box-shadow: none;
+          margin: 0 0 16px;
+          page-break-after: always;
+        }
+      }
+      @media (max-width: 900px) {
+        .sheet-body {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div>
+        <strong>TEPELKO — Český technický prospekt (Komerční a průmyslová řada R290)</strong>
+        <span style="margin-left: 10px; font-size: 12px; opacity: 0.8">
+          Strana 1: TEPELKO MAX 25 / 35 R290 (25TC3 &amp; 35TC3) · Strana 2: TEPELKO 115 R290 (115TC3)
+        </span>
+      </div>
+      <button onclick="window.print()">Vytisknout / Uložit jako PDF</button>
+    </div>
+
+    <!-- STRANA 1: TEPELKO MAX 25 / 35 R290 -->
+    <section class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="brand">TEPELKO</div>
+          <h1>TEPELKO MAX 25 / 35 R290</h1>
+        </div>
+        <div class="sub">
+          Komerční monobloky vzduch–voda | modely TEPELKO 25TC3 a TEPELKO 35TC3
+        </div>
+      </header>
+
+      <div class="sheet-body">
+        <div class="unit-card">
+          <div style="flex: 1; display: flex; align-items: center; justify-content: center">
+            <svg viewBox="45 335 370 315" style="width: 100%; max-height: 300px">
+              <image
+                href="/tepelko-web-preview/assets/aistudio/2535kw._2026_23_59_25_8f322fd4.png"
+                width="1323"
+                height="936"
+              />
+            </svg>
+          </div>
+          <div class="badge-grid">
+            <div class="badge-box">
+              <div class="lbl">TEPELKO</div>
+              <div class="code">25TC3</div>
+            </div>
+            <div class="badge-box">
+              <div class="lbl">TEPELKO</div>
+              <div class="code">35TC3</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Skupina</th>
+                <th>Parametr</th>
+                <th class="center">Jednotka</th>
+                <th class="center">TEPELKO 25TC3</th>
+                <th class="center">TEPELKO 35TC3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="group-cell"></td>
+                <td>Napájení</td>
+                <td class="center">V/Ph/Hz</td>
+                <td class="val-cell">380–415/3/50</td>
+                <td class="val-cell">380–415/3/50</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Vytápění A7/W35</td>
+                <td>Jmenovitý topný výkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">25</td>
+                <td class="val-cell">35</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Příkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">5.26</td>
+                <td class="val-cell">7.78</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>COP</td>
+                <td class="center">W/W</td>
+                <td class="val-cell">4.75</td>
+                <td class="val-cell">4.50</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Vytápění A7/W55</td>
+                <td>Jmenovitý topný výkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">25</td>
+                <td class="val-cell">35</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Příkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">7.76</td>
+                <td class="val-cell">11.11</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>COP</td>
+                <td class="center">W/W</td>
+                <td class="val-cell">3.22</td>
+                <td class="val-cell">3.15</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chlazení A35/W7</td>
+                <td>Jmenovitý chladicí výkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">20</td>
+                <td class="val-cell">28</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Příkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">6.78</td>
+                <td class="val-cell">9.66</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>EER</td>
+                <td class="center">W/W</td>
+                <td class="val-cell">2.95</td>
+                <td class="val-cell">2.90</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chlazení A35/W18</td>
+                <td>Jmenovitý chladicí výkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">25</td>
+                <td class="val-cell">35</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Příkon</td>
+                <td class="center">kW</td>
+                <td class="val-cell">6.07</td>
+                <td class="val-cell">8.64</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>EER</td>
+                <td class="center">W/W</td>
+                <td class="val-cell">4.12</td>
+                <td class="val-cell">4.05</td>
+              </tr>
+              <tr>
+                <td class="group-cell">SCOP</td>
+                <td>Průměrné klima, W35 °C</td>
+                <td class="center">kWh/kWh</td>
+                <td class="val-cell">4.88</td>
+                <td class="val-cell">4.85</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Průměrné klima, W35 °C</td>
+                <td class="center">%</td>
+                <td class="val-cell">192%</td>
+                <td class="val-cell">191%</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Energetická třída W35</td>
+                <td class="center">/</td>
+                <td class="val-cell">A+++</td>
+                <td class="val-cell">A+++</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Průměrné klima, W55 °C</td>
+                <td class="center">kWh/kWh</td>
+                <td class="val-cell">3.87</td>
+                <td class="val-cell">3.85</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Průměrné klima, W55 °C</td>
+                <td class="center">%</td>
+                <td class="val-cell">152%</td>
+                <td class="val-cell">151%</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Energetická třída W55</td>
+                <td class="center">/</td>
+                <td class="val-cell">A+++</td>
+                <td class="val-cell">A+++</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Vytápění – provozní rozsah</td>
+                <td>Venkovní teplota / Výstupní voda</td>
+                <td class="center">°C</td>
+                <td class="val-cell">-25~35 / 20~80</td>
+                <td class="val-cell">-25~35 / 20~80</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chlazení – provozní rozsah</td>
+                <td>Venkovní teplota / Výstupní voda</td>
+                <td class="center">°C</td>
+                <td class="val-cell">15~45 / 5~25</td>
+                <td class="val-cell">15~45 / 5~25</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Příprava teplé vody – provozní</td>
+                <td>Venkovní teplota / Výstupní voda</td>
+                <td class="center">°C</td>
+                <td class="val-cell">-25~45 / 20~70</td>
+                <td class="val-cell">-25~45 / 20~70</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Akustika</td>
+                <td>Hladina akustického výkonu ErP (W35 / W55)</td>
+                <td class="center">dB(A)</td>
+                <td class="val-cell">62 / 63</td>
+                <td class="val-cell">71 / 72</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td>Akustický tlak ve vzdálenosti 1 m (W35 / W55)</td>
+                <td class="center">dB(A)</td>
+                <td class="val-cell">44 / 45</td>
+                <td class="val-cell">53 / 54</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Elektrické údaje</td>
+                <td>Maximální příkon / Maximální proud</td>
+                <td class="center">kW / A</td>
+                <td class="val-cell">14.5 / 21</td>
+                <td class="val-cell">22 / 34</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chladivo</td>
+                <td>Typ (GWP) / Náplň chladiva</td>
+                <td class="center">/ · kg</td>
+                <td class="val-cell">R290 (3) · 2.6 kg</td>
+                <td class="val-cell">R290 (3) · 3.2 kg</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Voda</td>
+                <td>Připojení / Tlaková ztráta / Průtok</td>
+                <td class="center">palce / kPa / m³/h</td>
+                <td class="val-cell">G1-1/4 · 30 kPa · 4.3 m³/h</td>
+                <td class="val-cell">G1-1/4 · 35 kPa · 6.0 m³/h</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Rozměry a hmotnost</td>
+                <td>Rozměry zařízení (D × Š × V) / Čistá (Hrubá) hm.</td>
+                <td class="center">mm / kg</td>
+                <td class="val-cell">1388×529×1786 · 235 (260) kg</td>
+                <td class="val-cell">1388×529×1786 · 265 (290) kg</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin: 8px 2px 0; font-size: 10.5px; color: #64748b">
+            Všechny hodnoty podle dodaných podkladů. Před objednávkou ověřte údaje na štítku jednotky.
+          </p>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <strong>TEPELKO</strong>
+        <span>Technický prospekt · TEPELKO 25 / TEPELKO 35</span>
+      </footer>
+    </section>
+
+    <!-- STRANA 2: TEPELKO 115 R290 -->
+    <section class="sheet">
+      <header class="sheet-header">
+        <div>
+          <div class="brand">TEPELKO</div>
+          <h1>TEPELKO 115 R290</h1>
+        </div>
+        <div class="sub">
+          Technická a cenová specifikace | model TEPELKO 115TC3
+        </div>
+      </header>
+
+      <div class="sheet-body">
+        <div class="unit-card">
+          <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px">
+            <img
+              src="/tepelko-web-preview/assets/aistudio/IMG-20261204-WA0001_a962a3e4.jpg"
+              alt="TEPELKO 115 R290 — model TEPELKO 115TC3"
+              style="width: 100%; border-radius: 10px; object-fit: cover; max-height: 270px"
+            />
+          </div>
+          <div class="badge-box" style="margin-top: 14px">
+            <div class="code" style="font-size: 16px">R290 · 61 kW max. příkon</div>
+            <div class="lbl" style="margin-top: 4px">
+              Model TEPELKO 115TC3 · Vytápění 33.95–116.39 kW · Výstup až 80 °C
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Parametr</th>
+                <th class="center">Jednotka</th>
+                <th class="center">Hodnota (TEPELKO 115TC3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Napájení</td>
+                <td class="center">V/Ph/Hz</td>
+                <td class="val-cell">380~415/3/50</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Vytápění A7/W35 — Výkon / Příkon / COP</td>
+                <td class="center">kW / kW / W/W</td>
+                <td class="val-cell">33.95–116.39 kW / 6.17–27.90 kW / COP 4.17~5.50</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Vytápění A7/W55 — Výkon / Příkon / COP</td>
+                <td class="center">kW / kW / W/W</td>
+                <td class="val-cell">31.63–117.07 kW / 9.40–37.94 kW / COP 3.08~3.36</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chlazení A35/W7 — Výkon / Příkon / EER</td>
+                <td class="center">kW / kW / W/W</td>
+                <td class="val-cell">26.33–83.07 kW / 7.93–30.17 kW / EER 2.77~3.32</td>
+              </tr>
+              <tr>
+                <td class="group-cell">Chlazení A35/W18 — Výkon / Příkon / EER</td>
+                <td class="center">kW / kW / W/W</td>
+                <td class="val-cell">35.55–105.41 kW / 8.03–31.09 kW / EER 3.39~4.43</td>
+              </tr>
+              <tr>
+                <td>Energetická třída při výstupní vodě 35 °C / 55 °C</td>
+                <td class="center">/</td>
+                <td class="val-cell">A+++ / A+++</td>
+              </tr>
+              <tr>
+                <td>Elektrické údaje – Maximální příkon / Maximální proud</td>
+                <td class="center">kW / A</td>
+                <td class="val-cell">61 kW / 94 A</td>
+              </tr>
+              <tr>
+                <td>Chladivo</td>
+                <td class="center">/</td>
+                <td class="val-cell">R290 (3)</td>
+              </tr>
+              <tr>
+                <td>Jmenovitý průtok vody</td>
+                <td class="center">m³/h</td>
+                <td class="val-cell">17.2</td>
+              </tr>
+              <tr>
+                <td>Počet ventilátorů / Typ motoru ventilátoru</td>
+                <td class="center">kusy</td>
+                <td class="val-cell">2 × DC inverter</td>
+              </tr>
+              <tr>
+                <td>Kompresor / Třída IP</td>
+                <td class="center">/</td>
+                <td class="val-cell">Hitachi DC inverter · IPX4</td>
+              </tr>
+              <tr>
+                <td>Hlučnost – podmínka C, akustický výkon</td>
+                <td class="center">dB(A)</td>
+                <td class="val-cell">70</td>
+              </tr>
+              <tr>
+                <td>Maximální výstupní teplota vody</td>
+                <td class="center">°C</td>
+                <td class="val-cell">80</td>
+              </tr>
+              <tr>
+                <td>Připojení vodního potrubí / Max. tlaková ztráta / Tlak vody</td>
+                <td class="center">palce / kPa / MPa</td>
+                <td class="val-cell">2.5" · 23 kPa · 0.1/0.3 MPa</td>
+              </tr>
+              <tr>
+                <td>Provozní rozsah – vytápění / chlazení</td>
+                <td class="center">°C</td>
+                <td class="val-cell">-25~45 °C / 16~45 °C</td>
+              </tr>
+              <tr>
+                <td>Rozměry bez obalu / s obalem (D × Š × V)</td>
+                <td class="center">mm</td>
+                <td class="val-cell">2200×1330×2375 / 2300×1430×2500</td>
+              </tr>
+              <tr>
+                <td>Čistá hmotnost / Hmotnost s obalem</td>
+                <td class="center">kg</td>
+                <td class="val-cell">950 kg / 1000 kg</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin: 8px 2px 0; font-size: 10.5px; color: #64748b">
+            Všechny hodnoty podle dodaných podkladů. Před objednávkou ověřte údaje na štítku jednotky.
+          </p>
+        </div>
+      </div>
+
+      <footer class="sheet-footer">
+        <strong>TEPELKO</strong>
+        <span>Technický prospekt · TEPELKO 115</span>
+      </footer>
+    </section>
+  </body>
+</html>

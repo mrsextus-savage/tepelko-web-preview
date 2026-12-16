@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/tepelko-web-preview/sw.js', { scope: '/tepelko-web-preview/' })})}
